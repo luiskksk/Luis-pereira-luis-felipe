@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Jogo da Forca</title>
+
+<style>
+body {
+    font-family: Arial;
+    text-align: center;
+    color: white;
+    background: url("kakashi-sharingan-2n8zx5turc0cnpoz 1.png") no-repeat center center fixed;
+    background-size: cover;
+}
+
+.overlay {
+    background: rgba(0,0,0,0.7);
+    min-height: 100vh;
+    padding-top: 20px;
+}
+
+#palavra {
+    font-size: 35px;
+    letter-spacing: 10px;
+    margin: 20px;
+}
+
+input {
+    padding: 10px;
+    font-size: 16px;
+    width: 200px;
+    text-align: center;
+}
+
+button {
+    padding: 10px;
+    margin: 5px;
+    cursor: pointer;
+}
+
+#dica {
+    color: gold;
+    font-size: 18px;
+}
+
+/* 🔥 NOMES NO MEIO GIGANTES */
+.nomes-dos-integrantes {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    
+    font-size: 90px;
+    font-weight: bold;
+    color: white;
+    font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
+    text-shadow: 3px 3px 10px black;
+    text-align: center;
+    z-index: 999;
+}
+</style>
+</head>
+
+<body>
+
+<div class="overlay">
+
+<h1>Jogo da Forca</h1>
+
+<p id="categoria"></p>
+<p id="dica"></p>
+
+<div id="palavra"></div>
+
+<input type="text" id="letra" placeholder="Letra ou palavra">
+<button onclick="verificarLetra()">Tentar</button>
+<button onclick="mostrarDica()">Dica</button>
+
+<p id="erradas"></p>
+<p id="tentativas"></p>
+
+</div>
+
+<div class="nomes-dos-integrantes">
+    <p>LUIS HENRIQUE, LUIS FELIPE</p>
+</div>
+
+<script>
+
+// 🔥 TODAS PALAVRAS COM ATÉ 3 DICAS
+let palavras = [
+{ palavra: "foguete", categoria: "Tecnologia", dicas: ["Vai para o espaço","Usa combustível","Muito rápido"] },
+{ palavra: "tapete", categoria: "Objeto", dicas: ["Fica no chão","Decora ambiente","Pode ser macio"] },
+{ palavra: "morcego", categoria: "Animal", dicas: ["Voa à noite","Gosta de escuro","Não é ave"] },
+{ palavra: "panela", categoria: "Objeto", dicas: ["Cozinhar comida","Fica no fogão","Pode ser de metal"] },
+{ palavra: "tempestade", categoria: "Clima", dicas: ["Chuva forte","Com vento","Pode ter raio"] },
+
+{ palavra: "pirata", categoria: "Pessoa", dicas: ["Vive no mar","Busca tesouro","Usa tapa olho"] },
+{ palavra: "relampago", categoria: "Natureza", dicas: ["Luz no céu","Muito rápido","Durante chuva"] },
+{ palavra: "martelo", categoria: "Ferramenta", dicas: ["Bater prego","Usado em obra","Feito de metal"] },
+
+{ palavra: "travesseiro", categoria: "Objeto", dicas: ["Usado para dormir","Fica na cama","Macio"] },
+{ palavra: "piscina", categoria: "Lugar", dicas: ["Cheia de água","Para nadar","Pode ser grande"] },
+
+{ palavra: "satelite", categoria: "Tecnologia", dicas: ["Fica em órbita","Comunicação","No espaço"] },
+{ palavra: "garagem", categoria: "Lugar", dicas: ["Guarda carro","Fica na casa","Pode ser fechada"] },
+
+{ palavra: "cachoeira", categoria: "Natureza", dicas: ["Água caindo","Muito bonita","Na natureza"] },
+{ palavra: "rochedo", categoria: "Natureza", dicas: ["Pedra grande","Dura","Pode ser alto"] },
+
+{ palavra: "aviador", categoria: "Pessoa", dicas: ["Pilota avião","Usa uniforme","Voa"] },
+{ palavra: "batalha", categoria: "Evento", dicas: ["Conflito","Pode ser guerra","Tem luta"] },
+
+{ palavra: "lanterna", categoria: "Objeto", dicas: ["Ilumina","Usada no escuro","Tem pilha"] },
+{ palavra: "quintal", categoria: "Lugar", dicas: ["Atrás da casa","Espaço aberto","Pode ter planta"] },
+
+{ palavra: "tijolo", categoria: "Material", dicas: ["Construção","Faz parede","Vermelho"] },
+{ palavra: "vela", categoria: "Objeto", dicas: ["Ilumina","Pode decorar","Derrete"] },
+
+{ palavra: "floresta", categoria: "Natureza", dicas: ["Muitas árvores","Animais vivem","Verde"] },
+{ palavra: "planta", categoria: "Natureza", dicas: ["Precisa de água","Cresce","Tem folhas"] },
+
+{ palavra: "chuvisco", categoria: "Clima", dicas: ["Chuva fraca","Leve","Quase nada"] },
+{ palavra: "caverna", categoria: "Natureza", dicas: ["Dentro da pedra","Escuro","Pode ter morcego"] },
+
+{ palavra: "ninho", categoria: "Animal", dicas: ["Casa de pássaro","Feito de galhos","Fica em árvore"] },
+{ palavra: "lixeira", categoria: "Objeto", dicas: ["Jogar lixo","Pode ter tampa","Fica na cozinha"] },
+
+{ palavra: "sombra", categoria: "Natureza", dicas: ["Fica escuro","Bloqueia luz","No chão"] },
+{ palavra: "rodovia", categoria: "Lugar", dicas: ["Estrada grande","Carros passam","Liga cidades"] },
+
+{ palavra: "caracol", categoria: "Animal", dicas: ["Lento","Tem casca","Anda devagar"] },
+{ palavra: "manga", categoria: "Fruta", dicas: ["Doce","Amarela","Tem caroço"] },
+
+{ palavra: "prego", categoria: "Objeto", dicas: ["Usa martelo","Metal","Pequeno"] },
+{ palavra: "cerca", categoria: "Objeto", dicas: ["Divide terreno","Pode ser madeira","Protege área"] },
+
+{ palavra: "torneira", categoria: "Objeto", dicas: ["Sai água","Fica na pia","Abre e fecha"] },
+{ palavra: "ventilador", categoria: "Objeto", dicas: ["Faz vento","Gira","Refresca"] },
+
+{ palavra: "moeda", categoria: "Objeto", dicas: ["Dinheiro","Metal","Pequena"] },
+{ palavra: "zoologico", categoria: "Lugar", dicas: ["Tem animais","Para visitar","Lugar público"] },
+
+{ palavra: "ponte", categoria: "Construção", dicas: ["Liga dois lados","Passa por cima","Estrutura"] },
+{ palavra: "papagaio", categoria: "Animal", dicas: ["Fala","Colorido","Ave"] },
+
+{ palavra: "labirinto", categoria: "Lugar", dicas: ["Fácil se perder","Tem caminhos","Confuso"] },
+{ palavra: "farol", categoria: "Objeto", dicas: ["Ilumina estrada","Fica no carro","Luz forte"] }
+];
+
+// Sorteio
+let sorteio = palavras[Math.floor(Math.random() * palavras.length)];
+let palavraSecreta = sorteio.palavra;
+let categoria = sorteio.categoria;
+let dicas = sorteio.dicas;
+
+let palavraOculta = Array(palavraSecreta.length).fill("_");
+let tentativas = 6;
+let letrasErradas = [];
+let dicaIndex = 0;
+
+// Atualizar tela
+function atualizarTela() {
+    document.getElementById("palavra").innerText = palavraOculta.join(" ");
+    document.getElementById("categoria").innerText = "Categoria: " + categoria;
+    document.getElementById("erradas").innerText = "Erradas: " + letrasErradas.join(", ");
+    document.getElementById("tentativas").innerText = "Tentativas: " + tentativas;
+}
+
+// Mostrar dica (até 3)
+function mostrarDica() {
+    if (dicaIndex < dicas.length) {
+        document.getElementById("dica").innerText += " • " + dicas[dicaIndex];
+        dicaIndex++;
+    }
+}
+
+atualizarTela();
+
+// ENTER
+document.getElementById("letra").addEventListener("keypress", function(e) {
+    if (e.key === "Enter") verificarLetra();
+});
+
+// Verificar
+function verificarLetra() {
+    let input = document.getElementById("letra");
+    let tentativa = input.value.toLowerCase().trim();
+    input.value = "";
+
+    if (!tentativa) return;
+
+    if (tentativa.length > 1) {
+        if (tentativa === palavraSecreta) {
+            alert("🔥 Acertou! Palavra: " + palavraSecreta);
+            location.reload();
+        } else {
+            tentativas--;
+            alert("❌ Errou!");
+        }
+        atualizarTela();
+        return;
+    }
+
+    let acertou = false;
+
+    for (let i = 0; i < palavraSecreta.length; i++) {
+        if (palavraSecreta[i] === tentativa) {
+            palavraOculta[i] = tentativa;
+            acertou = true;
+        }
+    }
+
+    if (!acertou) {
+        if (!letrasErradas.includes(tentativa)) {
+            letrasErradas.push(tentativa);
+            tentativas--;
+        }
+    }
+
+    atualizarTela();
+
+    if (!palavraOculta.includes("_")) {
+        alert("🎉 Você venceu!");
+        location.reload();
+    }
+
+    if (tentativas === 0) {
+        alert("😢 Você perdeu! Palavra: " + palavraSecreta);
+        location.reload();
+    }
+}
+
+</script>
+
+</body>
+</html>
